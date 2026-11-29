@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktuelle Meldungen – Mängelmelder Heimburg</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+<div id="mm-heimburg-board" class="mm-board">
+  <style>
+    .mm-board {
+      --hb-red: #E31D2A;
+      --hb-red-dark: #b3121b;
+      --hb-yellow: #FFD700;
+      --hb-yellow-soft: #FFFDE7;
+      --hb-yellow-focus: #FFF9C4;
+      --hb-ink: #2D3436;
+      --hb-muted: #4b5563;
+      --hb-card: #ffffff;
+      --hb-border: #e5e7eb;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: linear-gradient(180deg, rgba(255, 253, 231, 0.94) 0%, rgba(255, 255, 255, 0.96) 100%);
+      color: var(--hb-ink);
+      padding: 0 0 22px 0;
+      border-radius: 22px;
+      border: 3px solid var(--hb-yellow);
+      box-shadow: 0 8px 24px rgba(45, 52, 54, 0.14);
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .mm-board *, .mm-board *::before, .mm-board *::after {
+      box-sizing: border-box;
+    }
+    .mm-header {
+      background: linear-gradient(135deg, var(--hb-red) 0%, var(--hb-red-dark) 100%);
+      color: #ffffff;
+      padding: 22px 20px;
+      text-align: center;
+      border-bottom: 5px solid var(--hb-yellow);
+      border-radius: 0 0 22px 22px;
+      margin-bottom: 18px;
+    }
+    .mm-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .mm-subtitle {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--hb-yellow-soft);
+    }
+    .mm-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 20px;
+      margin-bottom: 18px;
+    }
+    .mm-select, .mm-search {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid #EEE;
+      background-color: var(--hb-yellow-soft);
+      color: var(--hb-ink);
+      font-size: 0.95rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mm-select {
+      cursor: pointer;
+    }
+    .mm-select:focus, .mm-search:focus {
+      border-color: var(--hb-red);
+      background-color: var(--hb-yellow-focus);
+      box-shadow: 0 0 0 3px rgba(227, 29, 42, 0.15);
+    }
+    .mm-search {
+      flex: 1 1 210px;
+    }
+    .mm-search::placeholder {
+      color: var(--hb-muted);
+    }
+    .mm-content-wrap {
+      padding: 0 20px;
+    }
+    .mm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+    .mm-card {
+      background: var(--hb-card);
+      border: 2px solid #f1f5f9;
+      border-top: 5px solid var(--hb-red);
+      border-radius: 15px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 6px 16px rgba(45, 52, 54, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .mm-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--hb-yellow);
+      border-top-color: var(--hb-red);
+      box-shadow: 0 10px 22px rgba(45, 52, 54, 0.14);
+    }
+    .mm-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mm-cat {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--hb-red);
+      color: #ffffff;
+      border: 1.5px solid var(--hb-yellow);
+    }
+    .mm-place {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--hb-ink);
+    }
+    .mm-desc {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--hb-ink);
+      flex: 1;
+    }
+    .mm-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--hb-yellow-soft);
+      color: var(--hb-ink);
+      border: 1.5px solid var(--hb-yellow);
+      line-height: 1.35;
+    }
+    .mm-empty, .mm-loading {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--hb-yellow-soft);
+      border-radius: 15px;
+      border: 2px dashed var(--hb-yellow);
+      color: var(--hb-ink);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+  </style>
+
+  <div class="mm-header">
+    <h3 class="mm-title">Aktuelle Meldungen – Mängelmelder Heimburg</h3>
+    <p class="mm-subtitle">Öffentliche Übersicht eingegangener Hinweise ohne personenbezogene Daten</p>
+  </div>
+
+  <div class="mm-controls">
+    <select id="mmCatFilter" class="mm-select" aria-label="Nach Kategorie filtern">
+      <option value="">Alle Kategorien</option>
+    </select>
+    <input id="mmSearchInput" type="search" class="mm-search" placeholder="Ort, Straße oder Stichwort suchen …">
+  </div>
+
+  <div class="mm-content-wrap">
+    <div id="mmContent" class="mm-loading">Meldungen werden geladen …</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const API_URL = "https://script.google.com/macros/s/AKfycbynG_0BVxze7sMqDCOv8w7Vwrxnxu_wUrOhbkLuYayyYlvY01mMlsDS99NgW-xf4HkH/exec";
+  const contentEl = document.getElementById("mmContent");
+  const catFilterEl = document.getElementById("mmCatFilter");
+  const searchEl = document.getElementById("mmSearchInput");
+  let allItems = [];
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function renderCards() {
+    const selectedCat = catFilterEl.value;
+    const query = searchEl.value.trim().toLowerCase();
+
+    const filtered = allItems.filter(item => {
+      const matchesCat = !selectedCat || item.kategorie === selectedCat;
+      const haystack = `${item.kategorie} ${item.ort} ${item.beschreibung} ${item.status}`.toLowerCase();
+      const matchesQuery = !query || haystack.includes(query);
+      return matchesCat && matchesQuery;
+    });
+
+    if (!filtered.length) {
+      contentEl.innerHTML = '<div class="mm-empty">Aktuell liegen keine passenden Meldungen vor.</div>';
+      return;
+    }
+
+    const cardsHtml = filtered.map(item => `
+      <article class="mm-card">
+        <div class="mm-top-row">
+          <span class="mm-cat">${escapeHtml(item.kategorie)}</span>
+          ${item.ort ? `<span class="mm-place">📍 ${escapeHtml(item.ort)}</span>` : ""}
+        </div>
+        <p class="mm-desc">${escapeHtml(item.beschreibung)}</p>
+        <div class="mm-status">🕒 ${escapeHtml(item.status)}</div>
+      </article>
+    `).join("");
+
+    contentEl.innerHTML = `<div class="mm-grid">${cardsHtml}</div>`;
+  }
+
+  function populateCategories(items) {
+    const cats = [...new Set(items.map(i => i.kategorie).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"));
+    const current = catFilterEl.value;
+    catFilterEl.innerHTML = '<option value="">Alle Kategorien</option>' +
+      cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    if (cats.includes(current)) {
+      catFilterEl.value = current;
+    }
+  }
+
+  window.mmReceiveData = function(data) {
+    allItems = Array.isArray(data && data.items) ? data.items : [];
+    populateCategories(allItems);
+    renderCards();
+  };
+
+  catFilterEl.addEventListener("change", renderCards);
+  searchEl.addEventListener("input", renderCards);
+
+  if (!API_URL || API_URL.indexOf("http") !== 0) {
+    contentEl.innerHTML = '<div class="mm-empty">Bitte noch die Web-App-URL im Code hinterlegen.</div>';
+    return;
+  }
+
+  const script = document.createElement("script");
+  script.src = `${API_URL}?callback=mmReceiveData&_=${Date.now()}`;
+  script.onerror = function() {
+    contentEl.innerHTML = '<div class="mm-empty">Die Meldungen konnten derzeit nicht geladen werden.</div>';
+  };
+  document.body.appendChild(script);
+})();
+</script>
+</body>
+</html>
+```[cite: 8]
+
+Damit greifen die rote Kopfzeile mit gelber Abschlusskante, die hellgelben Eingabefelder (`#FFFDE7` / `#FFF9C4`) und die roten Karten-Akzente direkt die Optik aus eurem Melder auf. Wie schlägt es sich jetzt im `<iframe>` auf der Testseite?
